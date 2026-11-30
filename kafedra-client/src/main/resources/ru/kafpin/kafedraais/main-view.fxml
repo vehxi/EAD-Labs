@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<VBox prefHeight="600.0" prefWidth="800.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ru.kafpin.kafedraais.controllers.MainController">
+    <children>
+        <VBox style="-fx-background-color: #2196F3;">
+            <padding>
+                <Insets bottom="15.0" left="20.0" right="20.0" top="15.0" />
+            </padding>
+            <Label text="Панель администратора АИС «Кафедра»" textFill="WHITE" style="-fx-font-size: 20.0; -fx-font-weight: bold;">
+            </Label>
+        </VBox>
+        <TabPane fx:id="mainTabPane" prefHeight="550.0" prefWidth="800.0" tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
+            <tabs>
+                <Tab text="Секции кафедры">
+                    <content>
+                        <VBox style="-fx-padding: 10;">
+                            <TableView fx:id="sectionsTable" VBox.vgrow="ALWAYS">
+                                <columns>
+                                    <TableColumn fx:id="sectionNameCol" prefWidth="250.0" text="Название секции" />
+                                    <TableColumn fx:id="sectionDescCol" prefWidth="400.0" text="Описание" />
+                                </columns>
+                            </TableView>
+                            <HBox spacing="10.0" style="-fx-padding: 10 0 0 0;">
+                                <Button text="Добавить секцию" onAction="#handleAddSection" style="-fx-background-color: #4CAF50; -fx-text-fill: white;" />
+                                <Button text="Редактировать" onAction="#handleEditSection" />
+                                <Button text="Удалить" onAction="#handleDeleteSection" style="-fx-background-color: #F44336; -fx-text-fill: white;" />
+                            </HBox>
+                        </VBox>
+                    </content>
+                </Tab>
+                <Tab text="Преподаватели">
+                    <content>
+                        <VBox style="-fx-padding: 10;">
+                            <TableView fx:id="teachersTable" VBox.vgrow="ALWAYS">
+                                <columns>
+                                    <TableColumn fx:id="teacherNameCol" prefWidth="250.0" text="ФИО" />
+                                    <TableColumn fx:id="teacherPositionCol" prefWidth="150.0" text="Должность" />
+                                    <TableColumn fx:id="teacherDegreeCol" prefWidth="150.0" text="Ученая степень" />
+                                </columns>
+                            </TableView>
+                            <HBox spacing="10.0" style="-fx-padding: 10 0 0 0;">
+                                <Button text="Добавить преподавателя" onAction="#handleAddTeacher" style="-fx-background-color: #4CAF50; -fx-text-fill: white;" />
+                                <Button text="Редактировать" onAction="#handleEditTeacher" />
+                                <Button text="Удалить" onAction="#handleDeleteTeacher" style="-fx-background-color: #F44336; -fx-text-fill: white;" />
+                            </HBox>
+                        </VBox>
+                    </content>
+                </Tab>
+                <Tab text="Дисциплины и Материалы">
+                    <content>
+                        <javafx.scene.control.SplitPane dividerPositions="0.6">
+                            <VBox style="-fx-padding: 10;">
+                                <Label text="Дисциплины" style="-fx-font-size: 16; -fx-font-weight: bold; -fx-padding: 0 0 5 0;"/>
+                                <TableView fx:id="coursesTable" VBox.vgrow="ALWAYS" onMouseClicked="#handleCourseSelection">
+                                    <columns>
+                                        <TableColumn fx:id="courseNameCol" prefWidth="300.0" text="Название" />
+                                        <TableColumn fx:id="courseSemesterCol" prefWidth="100.0" text="Семестр" />
+                                    </columns>
+                                </TableView>
+                                <HBox spacing="10.0" style="-fx-padding: 10 0 0 0;">
+                                    <Button text="Добавить дисциплину" onAction="#handleAddCourse" style="-fx-background-color: #4CAF50; -fx-text-fill: white;" />
+                                    <Button text="Редактировать" onAction="#handleEditCourse" />
+                                    <Button text="Удалить" onAction="#handleDeleteCourse" style="-fx-background-color: #F44336; -fx-text-fill: white;" />
+                                </HBox>
+                            </VBox>
+                            <VBox style="-fx-padding: 10;">
+                                <Label text="Материалы дисциплины" style="-fx-font-size: 16; -fx-font-weight: bold; -fx-padding: 0 0 5 0;"/>
+                                <TableView fx:id="materialsTable" VBox.vgrow="ALWAYS">
+                                    <columns>
+                                        <TableColumn fx:id="materialNameCol" prefWidth="200.0" text="Название материала" />
+                                        <TableColumn fx:id="materialFormatCol" prefWidth="70.0" text="Формат" />
+                                    </columns>
+                                </TableView>
+                                <HBox spacing="10.0" style="-fx-padding: 10 0 0 0;">
+                                    <Button text="Добавить" onAction="#handleAddMaterial" style="-fx-background-color: #4CAF50; -fx-text-fill: white;" />
+                                    <Button text="Скачать" onAction="#handleDownloadMaterial" style="-fx-background-color: #2196F3; -fx-text-fill: white;" />
+                                    <Button text="Удалить" onAction="#handleDeleteMaterial" style="-fx-background-color: #F44336; -fx-text-fill: white;" />
+                                </HBox>
+                            </VBox>
+                        </javafx.scene.control.SplitPane>
+                    </content>
+                </Tab>
+                <Tab text="Статистика">
+                    <content>
+                        <VBox alignment="CENTER" spacing="20.0" style="-fx-padding: 20;">
+                            <Label text="Статистика по кафедре" style="-fx-font-size: 24; -fx-font-weight: bold;" />
+                            <HBox alignment="CENTER" spacing="50.0">
+                                <VBox alignment="CENTER" spacing="10.0" style="-fx-background-color: #E3F2FD; -fx-padding: 20; -fx-background-radius: 10;">
+                                    <Label text="Преподаватели" style="-fx-font-size: 18; -fx-font-weight: bold;" />
+                                    <Label fx:id="statsTeachersLabel" text="0" style="-fx-font-size: 36; -fx-font-weight: bold; -fx-text-fill: #1976D2;" />
+                                </VBox>
+                                <VBox alignment="CENTER" spacing="10.0" style="-fx-background-color: #E8F5E9; -fx-padding: 20; -fx-background-radius: 10;">
+                                    <Label text="Дисциплины" style="-fx-font-size: 18; -fx-font-weight: bold;" />
+                                    <Label fx:id="statsCoursesLabel" text="0" style="-fx-font-size: 36; -fx-font-weight: bold; -fx-text-fill: #388E3C;" />
+                                </VBox>
+                                <VBox alignment="CENTER" spacing="10.0" style="-fx-background-color: #FFF3E0; -fx-padding: 20; -fx-background-radius: 10;">
+                                    <Label text="Материалы" style="-fx-font-size: 18; -fx-font-weight: bold;" />
+                                    <Label fx:id="statsMaterialsLabel" text="0" style="-fx-font-size: 36; -fx-font-weight: bold; -fx-text-fill: #F57C00;" />
+                                </VBox>
+                            </HBox>
+                            <Button text="Обновить данные" onAction="#handleRefreshStats" style="-fx-font-size: 14;" />
+                        </VBox>
+                    </content>
+                </Tab>
+                <Tab text="Аудит (Логи)">
+                    <content>
+                        <VBox style="-fx-padding: 10;">
+                            <TableView fx:id="auditTable" VBox.vgrow="ALWAYS">
+                                <columns>
+                                    <TableColumn fx:id="auditIdCol" prefWidth="50.0" text="ID" />
+                                    <TableColumn fx:id="auditTableCol" prefWidth="100.0" text="Таблица" />
+                                    <TableColumn fx:id="auditOpCol" prefWidth="100.0" text="Операция" />
+                                    <TableColumn fx:id="auditRecIdCol" prefWidth="70.0" text="ID записи" />
+                                    <TableColumn fx:id="auditTimeCol" prefWidth="150.0" text="Время" />
+                                    <TableColumn fx:id="auditUserCol" prefWidth="100.0" text="Пользователь" />
+                                </columns>
+                            </TableView>
+                            <HBox spacing="10.0" style="-fx-padding: 10 0 0 0;">
+                                <Button text="Выгрузить в Excel" onAction="#handleExportExcel" style="-fx-background-color: #4CAF50; -fx-text-fill: white;" />
+                            </HBox>
+                        </VBox>
+                    </content>
+                </Tab>
+            </tabs>
+        </TabPane>
+    </children>
+</VBox>
