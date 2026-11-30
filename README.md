@@ -6,7 +6,7 @@
 
 ## Архитектура проекта
 
-Для лабы вместо прямого подключения JavaFX-клиента к PostgreSQL используется прослойка — REST API сервер.
+Для лабы вместо прямого подключения JavaFX-клиента к PostgreSQL используется прослойка — HTTP-сервер, отдающий JSON по адресам вида `/v1/teachers`. Стиль адресов и методов взяты из методички (GET/POST/PUT/DELETE), но реализовано всё без REST-фреймворков (Spring и т.п.) — только стандартные средства JDK и Jackson.
 
 ```
 JavaFX-клиент (kafedra-client)  --HTTP/JSON-->  HTTP-сервер (kafedra-server)  --JDBC-->  PostgreSQL (kafedra_db)
