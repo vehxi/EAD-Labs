@@ -99,6 +99,7 @@
                    placeholder="Введите номер телефона"
                    th:field="*{phoneNumber}"
                    required>
+            <span role="alert" th:errors="*{phoneNumber}"></span>
         </p>
 
         <p class="form-field">

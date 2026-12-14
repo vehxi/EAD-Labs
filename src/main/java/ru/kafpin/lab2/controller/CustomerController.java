@@ -1,31 +1,44 @@
 package ru.kafpin.lab2.controller;
 
+import jakarta.persistence.EntityNotFoundException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import ru.kafpin.lab2.entity.Customer;
-import ru.kafpin.lab2.repository.CustomerRepository;
+import ru.kafpin.lab2.service.CustomerService;
 
 import java.util.List;
-import java.util.Optional;
 
 @Controller
 public class CustomerController {
 
-    private final CustomerRepository customerRepository;
+    private final CustomerService customerService;
 
-    public CustomerController(CustomerRepository customerRepository) {
-        this.customerRepository = customerRepository;
+    public CustomerController(CustomerService customerService) {
+        this.customerService = customerService;
+    }
+
+    @ExceptionHandler(EntityNotFoundException.class)
+    public String customerNotFound() {
+        return "redirect:/customers";
     }
 
     @GetMapping("/customers")
-    public String customersPage(Model model) {
-        List<Customer> allCustomers = customerRepository.findAll();
+    public String customersPage(
+            Model model,
+            @RequestParam(name = "nationality", defaultValue = "") String nationality
+    ) {
+        List<Customer> customers = nationality.isBlank()
+                ? customerService.getAllCustomers()
+                : customerService.getCustomersByNationality(nationality);
 
-        model.addAttribute("customers", allCustomers);
+        model.addAttribute("customers", customers);
 
         return "customers";
     }
@@ -35,17 +48,7 @@ public class CustomerController {
             Model model,
             @PathVariable("id") Long id
     ) {
-        Optional<Customer> optionalCustomer =
-                customerRepository.findById(id);
-
-        if (optionalCustomer.isEmpty()) {
-            return "redirect:/customers";
-        }
-
-        model.addAttribute(
-                "selectedCustomer",
-                optionalCustomer.get()
-        );
+        model.addAttribute("selectedCustomer", customerService.getCustomerById(id));
 
         return "customer_details";
     }
@@ -54,9 +57,7 @@ public class CustomerController {
     public String deleteCustomerById(
             @PathVariable("id") Long id
     ) {
-        if (customerRepository.existsById(id)) {
-            customerRepository.deleteById(id);
-        }
+        customerService.deleteCustomer(id);
 
         return "redirect:/customers";
     }
@@ -70,9 +71,20 @@ public class CustomerController {
 
     @PostMapping("/customers/add")
     public String addCustomer(
-            @ModelAttribute Customer customer
+            @ModelAttribute Customer customer,
+            BindingResult result
     ) {
-        customerRepository.save(customer);
+        if (result.hasErrors()) {
+            return "add_customer";
+        }
+
+        customer.setId(null);
+        try {
+            customerService.registerCustomer(customer);
+        } catch (IllegalArgumentException exception) {
+            result.rejectValue("phoneNumber", "duplicate", exception.getMessage());
+            return "add_customer";
+        }
 
         return "redirect:/customers";
     }
@@ -82,31 +94,29 @@ public class CustomerController {
             Model model,
             @PathVariable("id") Long id
     ) {
-        Optional<Customer> optionalCustomer =
-                customerRepository.findById(id);
-
-        if (optionalCustomer.isEmpty()) {
-            return "redirect:/customers";
-        }
-
-        model.addAttribute(
-                "customer",
-                optionalCustomer.get()
-        );
+        model.addAttribute("customer", customerService.getCustomerById(id));
 
         return "edit_customer";
     }
 
     @PostMapping("/customers/update")
     public String editCustomer(
-            @ModelAttribute Customer customer
+            @ModelAttribute Customer customer,
+            BindingResult result
     ) {
-        if (customer.getId() == null ||
-                !customerRepository.existsById(customer.getId())) {
+        if (customer.getId() == null) {
             return "redirect:/customers";
         }
+        if (result.hasErrors()) {
+            return "edit_customer";
+        }
 
-        customerRepository.save(customer);
+        try {
+            customerService.updateCustomer(customer);
+        } catch (IllegalArgumentException exception) {
+            result.rejectValue("phoneNumber", "duplicate", exception.getMessage());
+            return "edit_customer";
+        }
 
         return "redirect:/customers";
     }
